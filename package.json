@@ -1,0 +1,20 @@
+{
+  "name": "timelens",
+  "private": true,
+  "version": "0.1.0",
+  "description": "TimeLens — Frictionless time capture, focus insights, and reflection (Web -> Android -> iOS)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @timelens/shared && npm run build -w @timelens/api && npm run build -w @timelens/web",
+    "dev:api": "npm run dev -w @timelens/api",
+    "dev:web": "npm run dev -w @timelens/web",
+    "typecheck": "npm run typecheck -w @timelens/shared && npm run typecheck -w @timelens/api && npm run typecheck -w @timelens/web",
+    "test": "npm run test -w @timelens/shared && npm run test -w @timelens/api"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
