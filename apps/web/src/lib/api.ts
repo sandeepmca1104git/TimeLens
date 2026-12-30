@@ -1,12 +1,18 @@
 import type {
   AuthResponseDto,
+  CategoryDto,
+  CreateCategoryInput,
+  CreatePlannedTaskInput,
   HealthResponseDto,
   LoginInput,
+  PlannedTaskDto,
   RegisterInput,
   StartSessionInput,
   StopSessionInput,
   TimeSessionDto,
   UpdateActiveSessionInput,
+  UpdateCategoryInput,
+  UpdatePlannedTaskInput,
   UpdatePreferencesInput,
   UpdateSessionInput,
   UserDto,
@@ -99,6 +105,55 @@ export const api = {
     request<{ user: UserDto }>("/api/auth/preferences", {
       method: "PATCH",
       body: JSON.stringify(input),
+    }),
+
+  // Categories (Phase 2)
+  listCategories: () => request<{ categories: CategoryDto[] }>("/api/categories"),
+
+  createCategory: (input: CreateCategoryInput) =>
+    request<{ category: CategoryDto }>("/api/categories", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  updateCategory: (categoryId: string, input: UpdateCategoryInput) =>
+    request<{ category: CategoryDto }>(`/api/categories/${categoryId}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
+
+  archiveCategory: (categoryId: string) =>
+    request<{ category: CategoryDto }>(`/api/categories/${categoryId}`, {
+      method: "DELETE",
+    }),
+
+  // Planned Tasks (Phase 2)
+  listPlannedTasks: (date?: string) =>
+    request<{ tasks: PlannedTaskDto[] }>(
+      date ? `/api/plans?date=${encodeURIComponent(date)}` : "/api/plans"
+    ),
+
+  createPlannedTask: (input: CreatePlannedTaskInput) =>
+    request<{ task: PlannedTaskDto }>("/api/plans", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  updatePlannedTask: (taskId: string, input: UpdatePlannedTaskInput) =>
+    request<{ task: PlannedTaskDto }>(`/api/plans/${taskId}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
+
+  deletePlannedTask: (taskId: string) =>
+    request<{ task: PlannedTaskDto }>(`/api/plans/${taskId}`, {
+      method: "DELETE",
+    }),
+
+  startPlannedTask: (taskId: string, idempotencyKey = makeIdempotencyKey()) =>
+    request<{ task: PlannedTaskDto; session: TimeSessionDto }>(`/api/plans/${taskId}/start`, {
+      method: "POST",
+      idempotencyKey,
     }),
 
   getActiveSession: () => request<{ session: TimeSessionDto | null }>("/api/sessions/active"),

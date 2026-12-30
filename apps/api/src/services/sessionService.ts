@@ -39,6 +39,7 @@ export class SessionService {
       activityName: input.activityName ?? "",
       notes: input.notes ?? "",
       categoryId: input.categoryId ?? null,
+      plannedTaskId: input.plannedTaskId ?? null,
       priority: input.priority ?? null,
       startedAt: input.startedAt ?? new Date().toISOString(),
       timezone: input.timezone ?? defaultTimezone,
@@ -108,6 +109,7 @@ export class SessionService {
       focusQuality: input.focusQuality !== undefined ? input.focusQuality : existing.focusQuality,
       energyMood: input.energyMood !== undefined ? input.energyMood : existing.energyMood,
       priority: input.priority !== undefined ? input.priority : existing.priority,
+      categoryId: input.categoryId !== undefined ? input.categoryId : existing.categoryId,
       endedAt: input.endedAt ?? new Date().toISOString(),
     });
 

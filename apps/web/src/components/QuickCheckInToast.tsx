@@ -18,7 +18,7 @@ export function QuickCheckInToast() {
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[5.4rem] z-30 flex justify-center px-3 sm:px-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[7.4rem] z-30 flex justify-center px-3 sm:px-6">
       <div className="tl-slide-up pointer-events-auto w-full max-w-3xl rounded-2xl border border-border bg-surface-elevated p-3.5 shadow-card">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2 text-sm">

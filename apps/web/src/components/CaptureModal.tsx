@@ -4,18 +4,24 @@ import {
   formatDurationCompact,
   formatTimerClock,
   getElapsedMs,
+  type CategoryDto,
   type EnergyMood,
+  type Priority,
   type TimeSessionDto,
 } from "@timelens/shared";
+import { CategoryPicker, PriorityPicker } from "./CategoryControls";
 import { EnergyMoodPicker, FocusQualityPicker } from "./CheckInControls";
 
 interface CaptureModalProps {
   mode: "stop" | "edit";
   session: TimeSessionDto;
+  categories: CategoryDto[];
   endedAtOverride?: string;
   busy?: boolean;
   onSave: (payload: {
     activityName: string;
+    categoryId: string | null;
+    priority: Priority | null;
     focusQuality: number | null;
     energyMood: EnergyMood | null;
     notes: string;
@@ -27,6 +33,7 @@ interface CaptureModalProps {
 export function CaptureModal({
   mode,
   session,
+  categories,
   endedAtOverride,
   busy = false,
   onSave,
@@ -34,6 +41,8 @@ export function CaptureModal({
   onDiscard,
 }: CaptureModalProps) {
   const [activityName, setActivityName] = useState(session.activityName);
+  const [categoryId, setCategoryId] = useState<string | null>(session.categoryId);
+  const [priority, setPriority] = useState<Priority | null>(session.priority);
   const [focusQuality, setFocusQuality] = useState<number | null>(session.focusQuality);
   const [energyMood, setEnergyMood] = useState<EnergyMood | null>(session.energyMood);
   const [notes, setNotes] = useState(session.notes);
@@ -54,6 +63,8 @@ export function CaptureModal({
     e.preventDefault();
     await onSave({
       activityName: activityName.trim() || "Untitled Session",
+      categoryId,
+      priority,
       focusQuality,
       energyMood,
       notes: notes.trim(),
@@ -72,9 +83,8 @@ export function CaptureModal({
     >
       <form
         onSubmit={(e) => void handleSubmit(e)}
-        className="tl-slide-up w-full max-w-lg rounded-t-3xl border border-border bg-surface-elevated p-5 shadow-2xl sm:rounded-3xl sm:p-6 tl-safe-bottom"
+        className="tl-slide-up max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-border bg-surface-elevated p-5 shadow-2xl sm:rounded-3xl sm:p-6 tl-safe-bottom"
       >
-        {/* Drag handle on mobile */}
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border sm:hidden" aria-hidden="true" />
 
         <div className="mb-4 flex items-start justify-between gap-4">
@@ -116,6 +126,22 @@ export function CaptureModal({
               maxLength={160}
               className="w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text placeholder:text-text-muted/65 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
+          </div>
+
+          {categories.length > 0 && (
+            <div>
+              <span className="mb-1.5 block text-xs font-medium text-text-muted">
+                Category <span className="opacity-70">(optional)</span>
+              </span>
+              <CategoryPicker categories={categories} value={categoryId} onChange={setCategoryId} />
+            </div>
+          )}
+
+          <div>
+            <span className="mb-1.5 block text-xs font-medium text-text-muted">
+              Priority <span className="opacity-70">(optional)</span>
+            </span>
+            <PriorityPicker value={priority} onChange={setPriority} allowClear />
           </div>
 
           <div>

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_CATEGORIES,
   formatDurationCompact,
+  formatTargetMinutes,
   formatTimerClock,
   getElapsedMs,
   getLocalDateKey,
+  CreatePlannedTaskSchema,
   StopSessionSchema,
 } from "./index.js";
 
@@ -40,5 +43,26 @@ describe("timer formatting and calculations", () => {
     expect(StopSessionSchema.safeParse({ focusQuality: 5 }).success).toBe(true);
     expect(StopSessionSchema.safeParse({ focusQuality: 0 }).success).toBe(false);
     expect(StopSessionSchema.safeParse({ focusQuality: 6 }).success).toBe(false);
+  });
+
+  it("includes default categories with a Time-Leak category and formats target minutes", () => {
+    expect(DEFAULT_CATEGORIES.some((c) => c.kind === "leak")).toBe(true);
+    expect(DEFAULT_CATEGORIES.some((c) => c.name === "Professional")).toBe(true);
+    expect(formatTargetMinutes(45)).toBe("45m");
+    expect(formatTargetMinutes(60)).toBe("1h");
+    expect(formatTargetMinutes(90)).toBe("1h 30m");
+  });
+
+  it("validates planned task creation payloads", () => {
+    expect(
+      CreatePlannedTaskSchema.safeParse({ title: "Ship API", priority: "high", targetMinutes: 90 })
+        .success
+    ).toBe(true);
+    expect(
+      CreatePlannedTaskSchema.safeParse({ title: "", priority: "high" }).success
+    ).toBe(false);
+    expect(
+      CreatePlannedTaskSchema.safeParse({ title: "Short", targetMinutes: 2 }).success
+    ).toBe(false);
   });
 });

@@ -2,44 +2,67 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Theme 1: Crisp Focus (Default — bright alabaster, slate ink, calm indigo) */
+/* Theme 1: Crisp Focus — bright alabaster, daylight lens glass, calm indigo */
 :root,
 [data-theme="crisp-focus"] {
-  --tl-bg: #f4f6fa;
-  --tl-bg-glow: radial-gradient(circle at 20% 0%, rgba(79, 70, 229, 0.08), transparent 45%),
-    radial-gradient(circle at 85% 10%, rgba(14, 165, 233, 0.07), transparent 40%);
-  --tl-surface: #ffffff;
-  --tl-surface-elevated: #ffffff;
-  --tl-surface-muted: #eef1f7;
-  --tl-glass: rgba(255, 255, 255, 0.8);
+  --tl-bg: #f4f6fb;
+  --tl-bg-glow: radial-gradient(circle at 18% -5%, rgba(79, 70, 229, 0.08), transparent 46%),
+    radial-gradient(circle at 86% 12%, rgba(14, 165, 233, 0.06), transparent 42%);
+  --tl-surface: rgba(255, 255, 255, 0.94);
+  --tl-surface-elevated: rgba(255, 255, 255, 0.98);
+  --tl-surface-muted: rgba(235, 240, 249, 0.88);
+  --tl-glass: rgba(255, 255, 255, 0.82);
   --tl-glass-border: rgba(15, 23, 42, 0.1);
+  --tl-glass-highlight: rgba(255, 255, 255, 0.95);
   --tl-border: rgba(15, 23, 42, 0.09);
   --tl-text: #0f172a;
-  --tl-text-muted: #556278;
+  --tl-text-muted: #526077;
   --tl-accent: #4f46e5;
   --tl-accent-hover: #4338ca;
-  --tl-accent-soft: rgba(79, 70, 229, 0.11);
+  --tl-accent-soft: rgba(79, 70, 229, 0.1);
   --tl-accent-fg: #ffffff;
   --tl-danger: #dc2626;
   --tl-danger-soft: rgba(220, 38, 38, 0.1);
   --tl-success: #059669;
   --tl-success-soft: rgba(5, 150, 105, 0.12);
   --tl-warning: #d97706;
-  --tl-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
-  --tl-shadow-glass: 0 16px 48px -12px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --tl-prio-high: #dc2626;
+  --tl-prio-high-bg: rgba(220, 38, 38, 0.09);
+  --tl-prio-high-border: rgba(220, 38, 38, 0.28);
+  --tl-prio-high-fg: #ffffff;
+  --tl-prio-med: #b45309;
+  --tl-prio-med-bg: rgba(217, 119, 6, 0.1);
+  --tl-prio-med-border: rgba(217, 119, 6, 0.3);
+  --tl-prio-med-fg: #ffffff;
+  --tl-prio-low: #0369a1;
+  --tl-prio-low-bg: rgba(2, 132, 199, 0.09);
+  --tl-prio-low-border: rgba(2, 132, 199, 0.26);
+  --tl-prio-low-fg: #ffffff;
+  --tl-logo-glow: rgba(79, 70, 229, 0.34);
+  --tl-droplet-color: #38bdf8;
+  --tl-shadow-card: 0 1px 0 inset rgba(255, 255, 255, 0.9),
+    0 2px 6px -2px rgba(15, 23, 42, 0.05),
+    0 10px 24px -14px rgba(15, 23, 42, 0.08);
+  --tl-shadow-card-hover: 0 1px 0 inset rgba(255, 255, 255, 0.95),
+    0 4px 12px -2px rgba(15, 23, 42, 0.08),
+    0 16px 32px -14px rgba(79, 70, 229, 0.12);
+  --tl-shadow-glass: 0 1px 0 inset rgba(255, 255, 255, 0.95),
+    0 18px 48px -12px rgba(15, 23, 42, 0.18),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
   color-scheme: light;
 }
 
-/* Theme 2: Deep Slate (Calm dark charcoal, luminous indigo mist) */
+/* Theme 2: Deep Slate — serene bioluminescent dark slate */
 [data-theme="deep-slate"] {
-  --tl-bg: #0c1220;
-  --tl-bg-glow: radial-gradient(circle at 20% 0%, rgba(99, 102, 241, 0.16), transparent 45%),
-    radial-gradient(circle at 80% 10%, rgba(56, 189, 248, 0.1), transparent 40%);
-  --tl-surface: #141c2f;
-  --tl-surface-elevated: #192238;
-  --tl-surface-muted: #1e2942;
-  --tl-glass: rgba(20, 28, 47, 0.82);
+  --tl-bg: #0b1120;
+  --tl-bg-glow: radial-gradient(circle at 18% -5%, rgba(99, 102, 241, 0.16), transparent 46%),
+    radial-gradient(circle at 82% 10%, rgba(56, 189, 248, 0.1), transparent 44%);
+  --tl-surface: rgba(20, 28, 47, 0.9);
+  --tl-surface-elevated: rgba(25, 34, 56, 0.96);
+  --tl-surface-muted: rgba(30, 41, 66, 0.85);
+  --tl-glass: rgba(19, 27, 46, 0.82);
   --tl-glass-border: rgba(148, 163, 184, 0.18);
+  --tl-glass-highlight: rgba(226, 232, 240, 0.14);
   --tl-border: rgba(148, 163, 184, 0.13);
   --tl-text: #eef2f9;
   --tl-text-muted: #93a1b9;
@@ -47,44 +70,91 @@
   --tl-accent-hover: #6366f1;
   --tl-accent-soft: rgba(129, 140, 248, 0.16);
   --tl-accent-fg: #0b1020;
-  --tl-danger: #f87171;
-  --tl-danger-soft: rgba(248, 113, 113, 0.15);
+  --tl-danger: #fb7185;
+  --tl-danger-soft: rgba(244, 63, 94, 0.16);
   --tl-success: #34d399;
-  --tl-success-soft: rgba(52, 211, 153, 0.15);
-  --tl-warning: #fbbf24;
-  --tl-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -12px rgba(0, 0, 0, 0.5);
-  --tl-shadow-glass: 0 20px 56px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(148, 163, 184, 0.14);
+  --tl-success-soft: rgba(52, 211, 153, 0.16);
+  --tl-warning: #fcd34d;
+  --tl-prio-high: #fb7185;
+  --tl-prio-high-bg: rgba(244, 63, 94, 0.16);
+  --tl-prio-high-border: rgba(251, 113, 133, 0.38);
+  --tl-prio-high-fg: #1f060c;
+  --tl-prio-med: #fcd34d;
+  --tl-prio-med-bg: rgba(251, 191, 36, 0.14);
+  --tl-prio-med-border: rgba(252, 211, 77, 0.35);
+  --tl-prio-med-fg: #1f1602;
+  --tl-prio-low: #38bdf8;
+  --tl-prio-low-bg: rgba(56, 189, 248, 0.14);
+  --tl-prio-low-border: rgba(56, 189, 248, 0.34);
+  --tl-prio-low-fg: #031926;
+  --tl-logo-glow: rgba(129, 140, 248, 0.5);
+  --tl-droplet-color: #7dd3fc;
+  --tl-shadow-card: 0 1px 0 inset rgba(255, 255, 255, 0.05),
+    0 2px 6px rgba(0, 0, 0, 0.3),
+    0 12px 28px -12px rgba(0, 0, 0, 0.5);
+  --tl-shadow-card-hover: 0 1px 0 inset rgba(255, 255, 255, 0.1),
+    0 6px 14px rgba(0, 0, 0, 0.4),
+    0 20px 38px -14px rgba(99, 102, 241, 0.18);
+  --tl-shadow-glass: 0 1px 0 inset rgba(255, 255, 255, 0.12),
+    0 20px 54px -12px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(148, 163, 184, 0.14);
   color-scheme: dark;
 }
 
-/* Theme 3: Warm Paper (Tactile ivory paper, espresso ink, terracotta accent) */
+/* Theme 3: Warm Paper — sunlit ivory paper, warm terracotta */
 [data-theme="warm-paper"] {
-  --tl-bg: #f6f0e6;
-  --tl-bg-glow: radial-gradient(circle at 18% 0%, rgba(194, 65, 12, 0.08), transparent 45%),
-    radial-gradient(circle at 85% 12%, rgba(217, 119, 6, 0.07), transparent 42%);
-  --tl-surface: #fdfaf4;
-  --tl-surface-elevated: #fffdf9;
-  --tl-surface-muted: #ede5d6;
-  --tl-glass: rgba(253, 250, 244, 0.84);
+  --tl-bg: #f6efe3;
+  --tl-bg-glow: radial-gradient(circle at 18% -4%, rgba(194, 65, 12, 0.08), transparent 46%),
+    radial-gradient(circle at 86% 12%, rgba(217, 119, 6, 0.07), transparent 44%);
+  --tl-surface: rgba(253, 250, 244, 0.95);
+  --tl-surface-elevated: rgba(255, 252, 247, 0.98);
+  --tl-surface-muted: rgba(235, 226, 210, 0.88);
+  --tl-glass: rgba(253, 250, 244, 0.86);
   --tl-glass-border: rgba(68, 52, 34, 0.13);
+  --tl-glass-highlight: rgba(255, 253, 249, 0.96);
   --tl-border: rgba(68, 52, 34, 0.11);
   --tl-text: #2a2118;
   --tl-text-muted: #6e5f4f;
   --tl-accent: #c2410c;
   --tl-accent-hover: #9a3412;
-  --tl-accent-soft: rgba(194, 65, 12, 0.12);
+  --tl-accent-soft: rgba(194, 65, 12, 0.11);
   --tl-accent-fg: #fffaf5;
-  --tl-danger: #b91c1c;
-  --tl-danger-soft: rgba(185, 28, 28, 0.1);
-  --tl-success: #15803d;
-  --tl-success-soft: rgba(21, 128, 61, 0.11);
+  --tl-danger: #a93226;
+  --tl-danger-soft: rgba(169, 50, 38, 0.1);
+  --tl-success: #2f6f4e;
+  --tl-success-soft: rgba(47, 111, 78, 0.11);
   --tl-warning: #b45309;
-  --tl-shadow-card: 0 1px 2px rgba(68, 52, 34, 0.05), 0 8px 24px -12px rgba(68, 52, 34, 0.11);
-  --tl-shadow-glass: 0 18px 48px -12px rgba(68, 52, 34, 0.22), 0 0 0 1px rgba(68, 52, 34, 0.08);
+  --tl-prio-high: #a93226;
+  --tl-prio-high-bg: rgba(169, 50, 38, 0.1);
+  --tl-prio-high-border: rgba(169, 50, 38, 0.28);
+  --tl-prio-high-fg: #fffaf5;
+  --tl-prio-med: #9a5b08;
+  --tl-prio-med-bg: rgba(180, 103, 14, 0.12);
+  --tl-prio-med-border: rgba(180, 103, 14, 0.32);
+  --tl-prio-med-fg: #fffaf5;
+  --tl-prio-low: #2f6f4e;
+  --tl-prio-low-bg: rgba(47, 111, 78, 0.11);
+  --tl-prio-low-border: rgba(47, 111, 78, 0.28);
+  --tl-prio-low-fg: #f6fbf8;
+  --tl-logo-glow: rgba(194, 65, 12, 0.34);
+  --tl-droplet-color: #60a5fa;
+  --tl-shadow-card: 0 1px 0 inset rgba(255, 253, 249, 0.9),
+    0 2px 6px -2px rgba(68, 52, 34, 0.05),
+    0 10px 24px -14px rgba(68, 52, 34, 0.1);
+  --tl-shadow-card-hover: 0 1px 0 inset rgba(255, 253, 249, 0.96),
+    0 6px 14px -2px rgba(68, 52, 34, 0.08),
+    0 18px 34px -14px rgba(194, 65, 12, 0.12);
+  --tl-shadow-glass: 0 1px 0 inset rgba(255, 253, 249, 0.96),
+    0 18px 48px -12px rgba(68, 52, 34, 0.2),
+    0 0 0 1px rgba(68, 52, 34, 0.08);
   color-scheme: light;
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+    overflow-y: scroll;
+  }
   html,
   body {
     min-height: 100%;
@@ -92,44 +162,246 @@
     background-image: var(--tl-bg-glow);
     background-attachment: fixed;
     color: var(--tl-text);
-    transition: background-color 220ms ease, color 220ms ease;
+    transition: background-color 260ms ease, color 260ms ease;
   }
 }
 
 .tl-glass {
   background-color: var(--tl-glass);
   border: 1px solid var(--tl-glass-border);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
   box-shadow: var(--tl-shadow-glass);
+  transition: background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
+}
+
+.tl-card {
+  background-color: var(--tl-surface);
+  border: 1px solid var(--tl-border);
+  box-shadow: var(--tl-shadow-card);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease,
+    border-color 240ms ease,
+    background-color 260ms ease;
+}
+
+.tl-card-hover:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--tl-shadow-card-hover);
 }
 
 .tl-safe-bottom {
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
-@keyframes tl-pulse-ring {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.85;
+/* Theme-aware priority badges & pills */
+.tl-prio-high {
+  color: var(--tl-prio-high);
+  background-color: var(--tl-prio-high-bg);
+  border-color: var(--tl-prio-high-border);
+}
+.tl-prio-medium {
+  color: var(--tl-prio-med);
+  background-color: var(--tl-prio-med-bg);
+  border-color: var(--tl-prio-med-border);
+}
+.tl-prio-low {
+  color: var(--tl-prio-low);
+  background-color: var(--tl-prio-low-bg);
+  border-color: var(--tl-prio-low-border);
+}
+
+.tl-prio-solid-high {
+  color: var(--tl-prio-high-fg);
+  background-color: var(--tl-prio-high);
+  border-color: var(--tl-prio-high);
+}
+.tl-prio-solid-medium {
+  color: var(--tl-prio-med-fg);
+  background-color: var(--tl-prio-med);
+  border-color: var(--tl-prio-med);
+}
+.tl-prio-solid-low {
+  color: var(--tl-prio-low-fg);
+  background-color: var(--tl-prio-low);
+  border-color: var(--tl-prio-low);
+}
+
+/* Crisp, clear category/priority dots with MINIMAL glow on static elements */
+.tl-breath-dot {
+  display: inline-block;
+  border-radius: 9999px;
+  background-color: var(--tl-dot-color);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tl-dot-color) 18%, transparent);
+}
+
+@keyframes tl-dot-gentle-breath {
+  0%,
+  100% {
+    opacity: 0.92;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tl-dot-color) 0%, transparent);
   }
-  70% {
-    transform: scale(1.85);
+  45% {
+    opacity: 1;
+    box-shadow: 0 0 5px 1px color-mix(in srgb, var(--tl-dot-color) 32%, transparent);
+  }
+}
+
+.tl-breath-dot-vivid {
+  animation: tl-dot-gentle-breath 4.4s ease-in-out infinite;
+  will-change: opacity, box-shadow;
+}
+
+.tl-breath-offset-0 {
+  animation-delay: 0s;
+}
+.tl-breath-offset-1 {
+  animation-delay: -1.1s;
+}
+.tl-breath-offset-2 {
+  animation-delay: -2.2s;
+}
+.tl-breath-offset-3 {
+  animation-delay: -3.3s;
+}
+
+/* Logo breathing shadow (richer focal point!) */
+@keyframes tl-logo-breathe {
+  0%,
+  100% {
+    transform: scale(0.985);
+    filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--tl-logo-glow) 35%, transparent));
+  }
+  42% {
+    transform: scale(1.06);
+    filter: drop-shadow(0 4px 14px color-mix(in srgb, var(--tl-logo-glow) 85%, transparent));
+  }
+  56% {
+    transform: scale(1.03);
+    filter: drop-shadow(0 3px 10px color-mix(in srgb, var(--tl-logo-glow) 65%, transparent));
+  }
+}
+
+.tl-logo-breathe {
+  animation: tl-logo-breathe 4.8s cubic-bezier(0.42, 0, 0.24, 1) infinite;
+  will-change: transform, filter;
+}
+
+.tl-logo-breathe-active {
+  animation-duration: 3.4s;
+}
+
+/* 4-section circular clockwise shadow ring orbiting around the logo (Right -> Bottom -> Left -> Top) */
+@keyframes tl-logo-quad-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tl-logo-quad-shadow {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 8deg,
+    color-mix(in srgb, var(--tl-logo-glow) 22%, transparent) 8deg 82deg,
+    transparent 82deg 98deg,
+    color-mix(in srgb, var(--tl-logo-glow) 92%, transparent) 98deg 172deg,
+    transparent 172deg 188deg,
+    color-mix(in srgb, var(--tl-logo-glow) 52%, transparent) 188deg 262deg,
+    transparent 262deg 278deg,
+    color-mix(in srgb, var(--tl-logo-glow) 14%, transparent) 278deg 352deg,
+    transparent 352deg 360deg
+  );
+  filter: blur(4px);
+  animation: tl-logo-quad-orbit 6s linear infinite;
+  will-change: transform;
+}
+
+.tl-logo-quad-shadow-active {
+  animation-duration: 3.6s;
+  filter: blur(5px);
+}
+
+/* Sweat / water droplet falling animation when session hits 40+ minutes */
+@keyframes tl-droplet-fall {
+  0% {
+    transform: translateY(-2px) scale(0.45);
     opacity: 0;
   }
+  18% {
+    transform: translateY(1px) scale(1);
+    opacity: 0.95;
+  }
+  75% {
+    transform: translateY(13px) scale(0.88);
+    opacity: 0.72;
+  }
   100% {
-    transform: scale(1.85);
+    transform: translateY(19px) scale(0.4);
+    opacity: 0;
+  }
+}
+
+.tl-droplet {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--tl-droplet-color) 60%);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--tl-droplet-color) 60%, transparent);
+  animation: tl-droplet-fall 2.6s ease-in infinite;
+  will-change: transform, opacity;
+}
+
+.tl-droplet-delay-1 {
+  animation-delay: 0s;
+}
+.tl-droplet-delay-2 {
+  animation-delay: 0.9s;
+}
+.tl-droplet-delay-3 {
+  animation-delay: 1.75s;
+}
+
+/* Serene pulsing halo for the active live timer */
+@keyframes tl-calm-pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(2.05);
+    opacity: 0.16;
+  }
+  100% {
+    transform: scale(2.3);
     opacity: 0;
   }
 }
 
 .tl-pulse-ring {
-  animation: tl-pulse-ring 1.9s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+  animation: tl-calm-pulse-ring 3.6s cubic-bezier(0.25, 0.6, 0.35, 1) infinite;
+}
+
+/* Gentle ambient aura breathing behind active spotlight card */
+@keyframes tl-ambient-breath {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.98);
+  }
+  45% {
+    opacity: 0.85;
+    transform: scale(1.03);
+  }
+}
+
+.tl-ambient-aura {
+  animation: tl-ambient-breath 6s ease-in-out infinite;
+  will-change: opacity, transform;
 }
 
 @keyframes tl-slide-up {
   from {
-    transform: translateY(28px);
+    transform: translateY(20px);
     opacity: 0;
   }
   to {
@@ -143,7 +415,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tl-breath-dot-vivid,
+  .tl-logo-breathe,
+  .tl-logo-quad-shadow,
+  .tl-droplet,
   .tl-pulse-ring,
+  .tl-ambient-aura,
   .tl-slide-up {
     animation: none;
   }

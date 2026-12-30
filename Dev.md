@@ -295,7 +295,7 @@ Update this section (plus Sections 3, 7, and 8) at the end of every phase:
   - Floating glass timer bar, 3 CSS-token themes, slide-up capture modal, 1-tap Focus (1–5) & Energy/Mood check-in
   - PostgreSQL migration `0001_init.sql` + local JSON dev store fallback
   - Verified: `npm run build` and `npm test` passing (5/5 shared unit tests + API lifecycle integration test)
-- [ ] **Level 2 — Categories, Priorities, Planning & Time-Leaks** *(next)*
+- [x] **Level 2 — Categories, Priorities, Planning & Time-Leaks** *(see [Dev_phase2.md](./Dev_phase2.md))*
   - Custom category CRUD (default set + `leak` kind separated from `priority`)
   - "Plan Today" priority queue with target duration & 1-click Start
 - [ ] **Level 3 — Calendar View, Focus Timers & Streaks**

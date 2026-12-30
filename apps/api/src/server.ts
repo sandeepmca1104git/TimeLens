@@ -2,12 +2,17 @@ import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import {
+  CreateCategorySchema,
+  CreatePlannedTaskSchema,
+  ListPlannedTasksQuerySchema,
   ListSessionsQuerySchema,
   LoginSchema,
   RegisterSchema,
   StartSessionSchema,
   StopSessionSchema,
   UpdateActiveSessionSchema,
+  UpdateCategorySchema,
+  UpdatePlannedTaskSchema,
   UpdatePreferencesSchema,
   UpdateSessionSchema,
   UuidSchema,
@@ -19,6 +24,8 @@ import { AppError } from "./errors.js";
 import type { TimeLensRepository } from "./repositories/types.js";
 import { verifyToken } from "./security.js";
 import { AuthService } from "./services/authService.js";
+import { CategoryService } from "./services/categoryService.js";
+import { PlannedTaskService } from "./services/plannedTaskService.js";
 import { SessionService } from "./services/sessionService.js";
 
 declare module "fastify" {
@@ -98,7 +105,9 @@ export async function buildServer(
   });
 
   const authService = new AuthService(repo, config);
+  const categoryService = new CategoryService(repo);
   const sessionService = new SessionService(repo);
+  const plannedTaskService = new PlannedTaskService(repo, sessionService);
 
   const setAuthCookie = (reply: FastifyReply, token: string) => {
     reply.setCookie(config.cookieName, token, {
@@ -146,6 +155,7 @@ export async function buildServer(
   app.post("/api/auth/register", async (request, reply) => {
     const input = parseOrThrow(RegisterSchema, request.body);
     const result = await authService.register(input);
+    await categoryService.ensureDefaultCategories(result.user.id);
     setAuthCookie(reply, result.token);
     return reply.status(201).send(result);
   });
@@ -171,6 +181,78 @@ export async function buildServer(
     const input = parseOrThrow(UpdatePreferencesSchema, request.body);
     const user = await authService.updatePreferences(request.authUserId!, input);
     return { user };
+  });
+
+  // Category routes (Phase 2)
+  app.get("/api/categories", { preHandler: requireAuth }, async (request) => {
+    const categories = await categoryService.listCategories(request.authUserId!);
+    return { categories };
+  });
+
+  app.post("/api/categories", { preHandler: requireAuth }, async (request, reply) => {
+    const input = parseOrThrow(CreateCategorySchema, request.body);
+    const category = await categoryService.createCategory(request.authUserId!, input);
+    return reply.status(201).send({ category });
+  });
+
+  app.patch("/api/categories/:id", { preHandler: requireAuth }, async (request) => {
+    const params = request.params as { id: string };
+    const categoryId = parseOrThrow(UuidSchema, params.id);
+    const input = parseOrThrow(UpdateCategorySchema, request.body);
+    const category = await categoryService.updateCategory(request.authUserId!, categoryId, input);
+    return { category };
+  });
+
+  app.delete("/api/categories/:id", { preHandler: requireAuth }, async (request) => {
+    const params = request.params as { id: string };
+    const categoryId = parseOrThrow(UuidSchema, params.id);
+    const category = await categoryService.archiveCategory(request.authUserId!, categoryId);
+    return { category };
+  });
+
+  // Planned task routes (Phase 2)
+  app.get("/api/plans", { preHandler: requireAuth }, async (request) => {
+    const query = parseOrThrow(ListPlannedTasksQuerySchema, request.query ?? {});
+    const tasks = await plannedTaskService.listTasks(request.authUserId!, query);
+    return { tasks };
+  });
+
+  app.post("/api/plans", { preHandler: requireAuth }, async (request, reply) => {
+    const input = parseOrThrow(CreatePlannedTaskSchema, request.body);
+    const task = await plannedTaskService.createTask(
+      request.authUserId!,
+      request.authUserTimezone ?? "UTC",
+      input
+    );
+    return reply.status(201).send({ task });
+  });
+
+  app.patch("/api/plans/:id", { preHandler: requireAuth }, async (request) => {
+    const params = request.params as { id: string };
+    const taskId = parseOrThrow(UuidSchema, params.id);
+    const input = parseOrThrow(UpdatePlannedTaskSchema, request.body);
+    const task = await plannedTaskService.updateTask(request.authUserId!, taskId, input);
+    return { task };
+  });
+
+  app.delete("/api/plans/:id", { preHandler: requireAuth }, async (request) => {
+    const params = request.params as { id: string };
+    const taskId = parseOrThrow(UuidSchema, params.id);
+    const task = await plannedTaskService.deleteTask(request.authUserId!, taskId);
+    return { task };
+  });
+
+  app.post("/api/plans/:id/start", { preHandler: requireAuth }, async (request, reply) => {
+    const params = request.params as { id: string };
+    const taskId = parseOrThrow(UuidSchema, params.id);
+    const idempotencyKey = extractIdempotencyKey(request);
+    const result = await plannedTaskService.startTask(
+      request.authUserId!,
+      request.authUserTimezone ?? "UTC",
+      taskId,
+      idempotencyKey
+    );
+    return reply.status(201).send(result);
   });
 
   // Session routes

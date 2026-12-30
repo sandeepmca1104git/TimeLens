@@ -5,8 +5,10 @@ import {
   formatLocalTime,
   getElapsedMs,
   getLocalDateKey,
+  type CategoryDto,
   type TimeSessionDto,
 } from "@timelens/shared";
+import { CategoryBadge, PriorityBadge } from "./CategoryControls";
 
 function formatDateHeading(dateKey: string, timezone: string): string {
   const todayKey = getLocalDateKey(new Date().toISOString(), timezone);
@@ -25,17 +27,19 @@ function formatDateHeading(dateKey: string, timezone: string): string {
 
 interface SessionListProps {
   sessions: TimeSessionDto[];
+  categoriesById: Map<string, CategoryDto>;
   timezone: string;
   grouped?: boolean;
   emptyTitle?: string;
   emptySubtitle?: string;
   onEdit: (session: TimeSessionDto) => void;
   onDelete: (session: TimeSessionDto) => void;
-  onRestart: (activityName: string) => void;
+  onRestart: (session: TimeSessionDto) => void;
 }
 
 export function SessionList({
   sessions,
+  categoriesById,
   timezone,
   grouped = true,
   emptyTitle = "No sessions logged yet",
@@ -93,6 +97,9 @@ export function SessionList({
             {group.items.map((session) => {
               const durationMs = getElapsedMs(session.startedAt, session.endedAt);
               const moodMeta = session.energyMood ? ENERGY_MOOD_META[session.energyMood] : null;
+              const category = session.categoryId
+                ? categoriesById.get(session.categoryId) ?? null
+                : null;
               const startLabel = formatLocalTime(session.startedAt, timezone);
               const endLabel = session.endedAt ? formatLocalTime(session.endedAt, timezone) : "Now";
 
@@ -106,6 +113,9 @@ export function SessionList({
                       <h4 className="truncate text-sm font-semibold text-text">
                         {session.activityName || "Untitled Session"}
                       </h4>
+
+                      {category && <CategoryBadge category={category} />}
+                      {session.priority && <PriorityBadge priority={session.priority} />}
 
                       {session.focusQuality !== null && (
                         <span
@@ -150,7 +160,7 @@ export function SessionList({
                     <div className="flex items-center gap-0.5 sm:opacity-75 sm:transition-opacity sm:group-hover:opacity-100">
                       <button
                         type="button"
-                        onClick={() => onRestart(session.activityName)}
+                        onClick={() => onRestart(session)}
                         title="Start this activity again"
                         aria-label={`Restart ${session.activityName}`}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-accent-soft hover:text-accent"

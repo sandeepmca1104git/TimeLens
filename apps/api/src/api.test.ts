@@ -169,4 +169,127 @@ describe("TimeLens API Phase 1", () => {
 
     await app.close();
   });
+
+  it("supports Phase 2 default categories, custom CRUD, Time-Leak, and planning queue one-click start", async () => {
+    const { app, dir } = await createTestApp();
+    cleanupDirs.push(dir);
+
+    const reg = await app.inject({
+      method: "POST",
+      url: "/api/auth/register",
+      payload: {
+        email: "planner@example.com",
+        password: "StrongPassword123",
+        displayName: "Planner",
+        timezone: "America/New_York",
+      },
+    });
+    expect(reg.statusCode).toBe(201);
+    const headers = { authorization: `Bearer ${reg.json().token as string}` };
+
+    // Default categories auto-seeded on register
+    const catList = await app.inject({ method: "GET", url: "/api/categories", headers });
+    expect(catList.statusCode).toBe(200);
+    const cats = catList.json().categories as Array<{ id: string; name: string; kind: string }>;
+    expect(cats.length).toBeGreaterThanOrEqual(8);
+    expect(cats.some((c) => c.kind === "leak")).toBe(true);
+    const proCat = cats.find((c) => c.name === "Professional")!;
+
+    // Create custom category
+    const createCat = await app.inject({
+      method: "POST",
+      url: "/api/categories",
+      headers,
+      payload: { name: "Deep Writing", kind: "productive", colorToken: "violet" },
+    });
+    expect(createCat.statusCode).toBe(201);
+    const customCatId = createCat.json().category.id as string;
+
+    // Duplicate category name returns 409
+    const dupCat = await app.inject({
+      method: "POST",
+      url: "/api/categories",
+      headers,
+      payload: { name: "deep writing", kind: "productive", colorToken: "violet" },
+    });
+    expect(dupCat.statusCode).toBe(409);
+
+    // Update and archive custom category
+    const updCat = await app.inject({
+      method: "PATCH",
+      url: `/api/categories/${customCatId}`,
+      headers,
+      payload: { name: "Writing & Essays", colorToken: "amber" },
+    });
+    expect(updCat.statusCode).toBe(200);
+    expect(updCat.json().category.name).toBe("Writing & Essays");
+
+    const archCat = await app.inject({
+      method: "DELETE",
+      url: `/api/categories/${customCatId}`,
+      headers,
+    });
+    expect(archCat.statusCode).toBe(200);
+    expect(archCat.json().category.archivedAt).not.toBeNull();
+
+    // Create planned task with priority & target duration
+    const createPlan = await app.inject({
+      method: "POST",
+      url: "/api/plans",
+      headers,
+      payload: {
+        title: "Finalize Phase 2 API",
+        priority: "high",
+        targetMinutes: 60,
+        categoryId: proCat.id,
+        plannedDate: "2026-12-29",
+      },
+    });
+    expect(createPlan.statusCode).toBe(201);
+    const taskId = createPlan.json().task.id as string;
+
+    // List plans for that date
+    const listPlans = await app.inject({
+      method: "GET",
+      url: "/api/plans?date=2026-12-29",
+      headers,
+    });
+    expect(listPlans.statusCode).toBe(200);
+    expect(listPlans.json().tasks).toHaveLength(1);
+
+    // One-click Start from planned task
+    const startPlan = await app.inject({
+      method: "POST",
+      url: `/api/plans/${taskId}/start`,
+      headers,
+    });
+    expect(startPlan.statusCode).toBe(201);
+    expect(startPlan.json().task.status).toBe("in_progress");
+    expect(startPlan.json().session.plannedTaskId).toBe(taskId);
+    expect(startPlan.json().session.categoryId).toBe(proCat.id);
+    expect(startPlan.json().session.priority).toBe("high");
+
+    // Mark task done
+    const donePlan = await app.inject({
+      method: "PATCH",
+      url: `/api/plans/${taskId}`,
+      headers,
+      payload: { status: "done" },
+    });
+    expect(donePlan.statusCode).toBe(200);
+    expect(donePlan.json().task.status).toBe("done");
+
+    // Soft delete planned task
+    const delPlan = await app.inject({ method: "DELETE", url: `/api/plans/${taskId}`, headers });
+    expect(delPlan.statusCode).toBe(200);
+
+    const listPlansAfter = await app.inject({
+      method: "GET",
+      url: "/api/plans?date=2026-12-29",
+      headers,
+    });
+    expect(listPlansAfter.json().tasks).toHaveLength(0);
+
+    await app.close();
+  });
 });

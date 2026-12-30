@@ -1,25 +1,36 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { TimeSessionDto } from "@timelens/shared";
+import type { CategoryDto, PlannedTaskDto, TimeSessionDto } from "@timelens/shared";
 import { AppError } from "../errors.js";
 import type {
+  CreateCategoryParams,
+  CreatePlannedTaskParams,
   CreateSessionParams,
   CreateUserParams,
   IdempotencyRecord,
   StoredUser,
   TimeLensRepository,
+  UpdateCategoryParams,
+  UpdatePlannedTaskParams,
   UpdateSessionParams,
   UpdateUserParams,
 } from "./types.js";
 
 interface DevStoreShape {
   users: StoredUser[];
+  categories: CategoryDto[];
+  plannedTasks: PlannedTaskDto[];
   sessions: TimeSessionDto[];
-  idempotency: Record<string, IdempotencyRecord & { method: string; path: string; createdAt: string }>;
+  idempotency: Record<
+    string,
+    IdempotencyRecord & { method: string; path: string; createdAt: string }
+  >;
 }
 
 const EMPTY_STORE: DevStoreShape = {
   users: [],
+  categories: [],
+  plannedTasks: [],
   sessions: [],
   idempotency: {},
 };
@@ -45,7 +56,14 @@ export class DevJsonRepository implements TimeLensRepository {
       const parsed = JSON.parse(raw) as Partial<DevStoreShape>;
       this.data = {
         users: Array.isArray(parsed.users) ? parsed.users : [],
-        sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+        categories: Array.isArray(parsed.categories) ? parsed.categories : [],
+        plannedTasks: Array.isArray(parsed.plannedTasks) ? parsed.plannedTasks : [],
+        sessions: Array.isArray(parsed.sessions)
+          ? parsed.sessions.map((s) => ({
+              ...s,
+              plannedTaskId: s.plannedTaskId ?? null,
+            }))
+          : [],
         idempotency:
           parsed.idempotency && typeof parsed.idempotency === "object"
             ? parsed.idempotency
@@ -70,6 +88,8 @@ export class DevJsonRepository implements TimeLensRepository {
     });
     await this.writeChain;
   }
+
+  // --- Users ---
 
   async findUserByEmail(email: string): Promise<StoredUser | null> {
     const normalized = email.trim().toLowerCase();
@@ -112,6 +132,183 @@ export class DevJsonRepository implements TimeLensRepository {
     return structuredClone(user);
   }
 
+  // --- Categories ---
+
+  async listCategories(userId: string, includeArchived = false): Promise<CategoryDto[]> {
+    return this.data.categories
+      .filter((c) => c.userId === userId && (includeArchived || c.archivedAt === null))
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
+      .map((c) => structuredClone(c));
+  }
+
+  async findCategoryById(userId: string, categoryId: string): Promise<CategoryDto | null> {
+    const found = this.data.categories.find(
+      (c) => c.id === categoryId && c.userId === userId && c.archivedAt === null
+    );
+    return found ? structuredClone(found) : null;
+  }
+
+  async createCategory(params: CreateCategoryParams): Promise<CategoryDto> {
+    const duplicate = this.data.categories.find(
+      (c) =>
+        c.userId === params.userId &&
+        c.archivedAt === null &&
+        c.name.toLowerCase() === params.name.trim().toLowerCase()
+    );
+    if (duplicate) {
+      throw new AppError(409, "CATEGORY_EXISTS", "A category with this name already exists.");
+    }
+    const now = new Date().toISOString();
+    const category: CategoryDto = {
+      id: params.id,
+      userId: params.userId,
+      name: params.name.trim(),
+      kind: params.kind,
+      colorToken: params.colorToken,
+      isDefault: params.isDefault,
+      sortOrder: params.sortOrder,
+      createdAt: now,
+      updatedAt: now,
+      archivedAt: null,
+    };
+    this.data.categories.push(category);
+    await this.persist();
+    return structuredClone(category);
+  }
+
+  async updateCategory(
+    userId: string,
+    categoryId: string,
+    params: UpdateCategoryParams
+  ): Promise<CategoryDto | null> {
+    const category = this.data.categories.find(
+      (c) => c.id === categoryId && c.userId === userId && c.archivedAt === null
+    );
+    if (!category) return null;
+
+    if (params.name !== undefined) {
+      const duplicate = this.data.categories.find(
+        (c) =>
+          c.userId === userId &&
+          c.id !== categoryId &&
+          c.archivedAt === null &&
+          c.name.toLowerCase() === params.name!.trim().toLowerCase()
+      );
+      if (duplicate) {
+        throw new AppError(409, "CATEGORY_EXISTS", "A category with this name already exists.");
+      }
+      category.name = params.name.trim();
+    }
+    if (params.kind !== undefined) category.kind = params.kind;
+    if (params.colorToken !== undefined) category.colorToken = params.colorToken;
+    if (params.sortOrder !== undefined) category.sortOrder = params.sortOrder;
+    category.updatedAt = new Date().toISOString();
+    await this.persist();
+    return structuredClone(category);
+  }
+
+  async archiveCategory(userId: string, categoryId: string): Promise<CategoryDto | null> {
+    const category = this.data.categories.find(
+      (c) => c.id === categoryId && c.userId === userId && c.archivedAt === null
+    );
+    if (!category) return null;
+    const now = new Date().toISOString();
+    category.archivedAt = now;
+    category.updatedAt = now;
+    await this.persist();
+    return structuredClone(category);
+  }
+
+  // --- Planned Tasks ---
+
+  async listPlannedTasks(
+    userId: string,
+    options: { date?: string; includeDeleted?: boolean }
+  ): Promise<PlannedTaskDto[]> {
+    return this.data.plannedTasks
+      .filter((t) => {
+        if (t.userId !== userId) return false;
+        if (!options.includeDeleted && t.deletedAt !== null) return false;
+        if (options.date && t.plannedDate !== options.date) return false;
+        return true;
+      })
+      .sort(
+        (a, b) =>
+          a.sortOrder - b.sortOrder || Date.parse(a.createdAt) - Date.parse(b.createdAt)
+      )
+      .map((t) => structuredClone(t));
+  }
+
+  async findPlannedTaskById(userId: string, taskId: string): Promise<PlannedTaskDto | null> {
+    const found = this.data.plannedTasks.find(
+      (t) => t.id === taskId && t.userId === userId && t.deletedAt === null
+    );
+    return found ? structuredClone(found) : null;
+  }
+
+  async createPlannedTask(params: CreatePlannedTaskParams): Promise<PlannedTaskDto> {
+    const now = new Date().toISOString();
+    const task: PlannedTaskDto = {
+      id: params.id,
+      userId: params.userId,
+      title: params.title.trim(),
+      notes: params.notes,
+      categoryId: params.categoryId,
+      priority: params.priority,
+      targetMinutes: params.targetMinutes,
+      plannedDate: params.plannedDate,
+      status: "todo",
+      sortOrder: params.sortOrder,
+      version: 1,
+      createdAt: now,
+      updatedAt: now,
+      deletedAt: null,
+    };
+    this.data.plannedTasks.push(task);
+    await this.persist();
+    return structuredClone(task);
+  }
+
+  async updatePlannedTask(
+    userId: string,
+    taskId: string,
+    params: UpdatePlannedTaskParams
+  ): Promise<PlannedTaskDto | null> {
+    const task = this.data.plannedTasks.find(
+      (t) => t.id === taskId && t.userId === userId && t.deletedAt === null
+    );
+    if (!task) return null;
+
+    if (params.title !== undefined) task.title = params.title.trim();
+    if (params.notes !== undefined) task.notes = params.notes;
+    if (params.categoryId !== undefined) task.categoryId = params.categoryId;
+    if (params.priority !== undefined) task.priority = params.priority;
+    if (params.targetMinutes !== undefined) task.targetMinutes = params.targetMinutes;
+    if (params.plannedDate !== undefined) task.plannedDate = params.plannedDate;
+    if (params.status !== undefined) task.status = params.status;
+    if (params.sortOrder !== undefined) task.sortOrder = params.sortOrder;
+
+    task.version += 1;
+    task.updatedAt = new Date().toISOString();
+    await this.persist();
+    return structuredClone(task);
+  }
+
+  async softDeletePlannedTask(userId: string, taskId: string): Promise<PlannedTaskDto | null> {
+    const task = this.data.plannedTasks.find(
+      (t) => t.id === taskId && t.userId === userId && t.deletedAt === null
+    );
+    if (!task) return null;
+    const now = new Date().toISOString();
+    task.deletedAt = now;
+    task.updatedAt = now;
+    task.version += 1;
+    await this.persist();
+    return structuredClone(task);
+  }
+
+  // --- Sessions ---
+
   async findActiveSession(userId: string): Promise<TimeSessionDto | null> {
     const active = this.data.sessions.find(
       (s) => s.userId === userId && s.endedAt === null && s.deletedAt === null
@@ -147,6 +344,7 @@ export class DevJsonRepository implements TimeLensRepository {
       activityName: params.activityName,
       notes: params.notes,
       categoryId: params.categoryId,
+      plannedTaskId: params.plannedTaskId,
       priority: params.priority,
       startedAt: params.startedAt,
       endedAt: null,
