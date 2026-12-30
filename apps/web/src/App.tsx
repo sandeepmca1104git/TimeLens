@@ -194,7 +194,18 @@ export function App() {
       <header className="sticky top-0 z-20 border-b border-border/80 bg-bg/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2.5 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
-            <Logo size={26} isRunning={Boolean(activeSession)} elapsedMs={elapsedMs} />
+            <button
+              type="button"
+              onClick={() => {
+                setTab("focus");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              title="Go to Focus"
+              aria-label="TimeLens — Go to Focus home"
+              className="shrink-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+            >
+              <Logo size={26} isRunning={Boolean(activeSession)} elapsedMs={elapsedMs} />
+            </button>
             <nav
               aria-label="Primary"
               className="tl-no-scrollbar flex items-center gap-0.5 rounded-xl bg-surface-muted/80 p-1"
