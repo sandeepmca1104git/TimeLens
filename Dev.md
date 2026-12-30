@@ -298,7 +298,7 @@ Update this section (plus Sections 3, 7, and 8) at the end of every phase:
 - [x] **Level 2 — Categories, Priorities, Planning & Time-Leaks** *(see [Dev_phase2.md](./Dev_phase2.md))*
   - Custom category CRUD (default set + `leak` kind separated from `priority`)
   - "Plan Today" priority queue with target duration & 1-click Start
-- [ ] **Level 3 — Calendar View, Focus Timers & Streaks**
+- [x] **Level 3 — Calendar View, Focus Timers & Streaks** *(see [Dev_phase3.md](./Dev_phase3.md))*
   - Midnight-split day aggregation, Pomodoro & Countdown timers, streak counters
 - [ ] **Level 4 — Analytics & Self-Improvement Insights**
   - Recharts integration (`recharts`), Top 10 reports, Planned vs. Actual, Focus-by-Hour, Time-Leak trends

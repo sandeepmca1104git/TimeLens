@@ -194,6 +194,14 @@
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
+.tl-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.tl-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Theme-aware priority badges & pills */
 .tl-prio-high {
   color: var(--tl-prio-high);

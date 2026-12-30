@@ -3,7 +3,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
+  CalendarDays,
   History,
+  Hourglass,
   ListTodo,
   LogOut,
   Play,
@@ -24,19 +26,22 @@ import {
 } from "@timelens/shared";
 import { ActiveCheckModal } from "./components/ActiveCheckModal";
 import { AuthView } from "./components/AuthView";
+import { CalendarView } from "./components/CalendarView";
 import { CaptureModal } from "./components/CaptureModal";
 import { CategoriesView } from "./components/CategoriesView";
 import { CategoryBadge, PriorityBadge } from "./components/CategoryControls";
+import { FocusTimersView } from "./components/FocusTimersView";
 import { GlassTimerBar } from "./components/GlassTimerBar";
 import { Logo } from "./components/Logo";
 import { PlanView } from "./components/PlanView";
 import { QuickCheckInToast } from "./components/QuickCheckInToast";
 import { SessionList } from "./components/SessionList";
+import { StreakStrip } from "./components/StreakStrip";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { useAuth } from "./context/AuthContext";
 import { useTimer } from "./context/TimerContext";
 
-type TabId = "focus" | "plan" | "history" | "categories";
+type TabId = "focus" | "plan" | "timers" | "calendar" | "history" | "categories";
 
 export function App() {
   const { user, loading: authLoading, storageMode, logout } = useAuth();
@@ -177,6 +182,8 @@ export function App() {
   const navItems: Array<{ id: TabId; label: string; icon: typeof Timer }> = [
     { id: "focus", label: "Focus", icon: Timer },
     { id: "plan", label: "Plan", icon: ListTodo },
+    { id: "timers", label: "Timers", icon: Hourglass },
+    { id: "calendar", label: "Calendar", icon: CalendarDays },
     { id: "history", label: "History", icon: History },
     { id: "categories", label: "Categories", icon: Tags },
   ];
@@ -185,12 +192,12 @@ export function App() {
     <div className="min-h-screen pb-40">
       {/* Top navigation shell */}
       <header className="sticky top-0 z-20 border-b border-border/80 bg-bg/75 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3 sm:gap-5">
-            <Logo size={28} isRunning={Boolean(activeSession)} elapsedMs={elapsedMs} />
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2.5 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+            <Logo size={26} isRunning={Boolean(activeSession)} elapsedMs={elapsedMs} />
             <nav
               aria-label="Primary"
-              className="flex items-center gap-0.5 overflow-x-auto rounded-xl bg-surface-muted/80 p-1"
+              className="tl-no-scrollbar flex items-center gap-0.5 rounded-xl bg-surface-muted/80 p-1"
             >
               {navItems.map(({ id, label, icon: Icon }) => {
                 const active = tab === id;
@@ -199,7 +206,7 @@ export function App() {
                     key={id}
                     type="button"
                     onClick={() => setTab(id)}
-                    className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors sm:px-3 ${
+                    className={`relative inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors sm:px-2.5 sm:text-xs ${
                       active ? "text-text" : "text-text-muted hover:text-text"
                     }`}
                   >
@@ -219,8 +226,8 @@ export function App() {
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <ThemeSwitcher compact />
+          <div className="flex shrink-0 items-center gap-1.5">
+            <ThemeSwitcher headerMode />
             <button
               type="button"
               onClick={() => void logout()}
@@ -448,6 +455,14 @@ export function App() {
               </section>
             )}
 
+            {/* Consistency Streak card */}
+            <StreakStrip
+              sessions={sessions}
+              categories={categories}
+              timezone={timezone}
+              todayKey={todayKey}
+            />
+
             {/* Today's timeline */}
             {sessionsLoading ? (
               <div className="rounded-2xl border border-border bg-surface/60 p-8 text-center text-xs text-text-muted">
@@ -470,6 +485,16 @@ export function App() {
         )}
 
         {tab === "plan" && <PlanView />}
+
+        {tab === "timers" && <FocusTimersView />}
+
+        {tab === "calendar" && (
+          <CalendarView
+            timezone={timezone}
+            onEditSession={setEditingSession}
+            onRestartSession={handleRestart}
+          />
+        )}
 
         {tab === "categories" && <CategoriesView />}
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
-const TRANSITION_INTERVAL_MS = 10_000; // TEST: temporarily 10s (production: 5 * 60_000)
+const TRANSITION_INTERVAL_MS = 5 * 60_000; // Every 5 minutes during active session
 const FORTY_MIN_MS = 40 * 60_000;
 
 const ICON_VARIANTS = [

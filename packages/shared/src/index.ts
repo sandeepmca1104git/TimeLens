@@ -460,3 +460,12 @@ export function formatLocalTime(isoTimestamp: string, timezone: string): string 
     return date.toISOString().slice(11, 16);
   }
 }
+
+export {
+  addDaysToDateKey,
+  aggregateDailyTotals,
+  computeStreak,
+  splitSessionByLocalDay,
+  type DailySlice,
+  type StreakSummary,
+} from "./analytics.js";

@@ -4,7 +4,13 @@ import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { BreathingDot } from "./BreathingDot";
 
-export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
+export function ThemeSwitcher({
+  compact = false,
+  headerMode = false,
+}: {
+  compact?: boolean;
+  headerMode?: boolean;
+}) {
   const { theme } = useTheme();
   const { syncThemePreference } = useAuth();
 
@@ -28,7 +34,9 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
             onClick={() => handleSelect(id)}
             title={`${meta.label} — ${meta.description}`}
             aria-pressed={active}
-            className={`relative inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`relative inline-flex items-center gap-1.5 rounded-full py-1 text-xs font-medium transition-colors ${
+              headerMode ? "px-1.5" : "px-2.5"
+            } ${
               active ? "text-text" : "text-text-muted hover:text-text"
             }`}
           >
@@ -53,7 +61,11 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
                 />
               )}
             </span>
-            <span className={`relative z-10 ${compact ? "hidden sm:inline" : "inline"}`}>
+            <span
+              className={`relative z-10 ${
+                headerMode ? "hidden" : compact ? "hidden sm:inline" : "inline"
+              }`}
+            >
               {meta.label}
             </span>
           </button>
